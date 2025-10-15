@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, Plus, Minus, Menu, X, MapPin, Clock, Users, Briefcase, Car, Plane, Package, Home, Search, User, Heart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function UberLandingPage() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -10,14 +11,112 @@ export default function UberLandingPage() {
     const [selectedOption, setSelectedOption] = useState("ride");
     const [activeNavItem, setActiveNavItem] = useState('home');
     const [scrolled, setScrolled] = useState(false);
+    const [modalType, setModalType] = useState('login');
+    const [showModal, setShowModal] = useState(false);
+    const [userType, setUserType] = useState('customer');
     const navigate = useNavigate();
+
+    // Login states
+    const [email, SetEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    // const handleLogin = async () => {
+    //     try {
+    //         const res = await axios.post(
+    //             `http://localhost:4000/api/auth/login/${userType}`,
+    //             { email, password }
+    //         );
+    //         localStorage.setItem("token", res.data.token);
+    //         alert("Login Successful");
+    //         navigate(userType === 'customer' ? '/CustomerDashboard' : '/UberCaptainDashboard');
+    //         setShowModal(false);
+    //     } catch (err) {
+    //         alert(err.response?.data?.message || "Login failed");
+    //     }
+    // };
+
+    // Register states
+    const handleLogin = async () => {
+        try {
+            const endpoint = userType === 'customer'
+                ? 'http://localhost:4000/user/login'
+                : 'http://localhost:4000/captain/login';
+
+            const res = await axios.post(endpoint, { email, password });
+
+            localStorage.setItem("token", res.data.token);
+            alert("Login Successful");
+            navigate(userType === 'customer' ? '/CustomerDashboard' : '/UberCaptainDashboard');
+            setShowModal(false);
+        } catch (err) {
+            alert(err.response?.data?.message || "Login failed");
+        }
+    };
+
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [registerEmail, setRegisterEmail] = useState('');
+    const [registerPassword, setRegisterPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState('');
+    const [vehicleType, setVehicleType] = useState('');
+    const [plate, setPlate] = useState('');
+    const [licenseNumber, setLicenseNumber] = useState('');
+    const [color, setColor] = useState('');
+    const [capacity, setCapacity] = useState('');
+
+    const handleRegister = async () => {
+        if (registerPassword !== confirmPassword) {
+            return alert("Passwords do not match");
+        }
+
+        try {
+            let payload;
+            let endpoint;
+
+            if (userType === 'customer') {
+                endpoint = 'http://localhost:4000/user/register';
+                payload = {
+                    fullname: `${firstName} ${lastName}`,
+                    email: registerEmail,
+                    password: registerPassword,
+                    phoneNumber
+                };
+            } else {
+                endpoint = 'http://localhost:4000/captain/register';
+                payload = {
+                    fullname: {
+                        firstname: firstName,
+                        lastname: lastName
+                    },
+                    email: registerEmail,
+                    password: registerPassword,
+                    vehicle: {
+                        color,
+                        plate,
+                        capacity: Number(capacity),
+                        vehicleType: vehicleType
+                    },
+                    licenseNumber
+                };
+            }
+
+            const res = await axios.post(endpoint, payload);
+            alert("Registration successful. Please login.");
+            setModalType('login');
+        } catch (err) {
+            console.error(err);
+            alert(err.response?.data?.message || "Registration failed");
+        }
+    };
+
+
+
 
     const toggleFaq = (index) => {
         setExpandedFaq(expandedFaq === index ? null : index);
     };
-    const [showModal, setShowModal] = useState(false);
-    const [modalType, setModalType] = useState('login');
-    const [userType, setUserType] = useState('customer');
+
     const faqs = [
         "Can I book a taxi from Gatwick to central London?",
         "How much does a taxi from Gatwick cost?",
@@ -57,10 +156,30 @@ export default function UberLandingPage() {
                     <div className="flex items-center space-x-8">
                         <div className="text-2xl font-bold">Uber</div>
                         <nav className="hidden md:flex space-x-6">
-                            <a href="#" className="hover:text-gray-300">Ride</a>
-                            <a href="#" className="hover:text-gray-300">Drive</a>
-                            <a href="#" className="hover:text-gray-300">Business</a>
-                            <a href="#" className="hover:text-gray-300">More</a>
+                            <a onClick={() => {
+                                setActiveNavItem('account');
+                                setModalType('signup');
+                                setUserType('customer');
+                                setShowModal(true);
+                            }} href="#" className="hover:text-gray-300">Ride</a>
+                            <a onClick={() => {
+                                setActiveNavItem('account');
+                                setModalType('signup');
+                                setUserType('customer');
+                                setShowModal(true);
+                            }} href="#" className="hover:text-gray-300">Drive</a>
+                            <a onClick={() => {
+                                setActiveNavItem('account');
+                                setModalType('signup');
+                                setUserType('customer');
+                                setShowModal(true);
+                            }} href="#" className="hover:text-gray-300">Business</a>
+                            <a onClick={() => {
+                                setActiveNavItem('account');
+                                setModalType('signup');
+                                setUserType('customer');
+                                setShowModal(true);
+                            }} href="#" className="hover:text-gray-300">More</a>
                         </nav>
                     </div>
                     <div className="flex items-center space-x-4">
@@ -189,7 +308,12 @@ export default function UberLandingPage() {
                                 </div>
 
                                 <div className="flex mt-6 space-x-4">
-                                    <button className="flex-1 bg-black text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors">
+                                    <button onClick={() => {
+                                        setActiveNavItem('account');
+                                        setModalType('signup');
+                                        setUserType('customer');
+                                        setShowModal(true);
+                                    }} className="flex-1 bg-black text-white py-3 rounded-lg font-medium hover:bg-gray-800 transition-colors">
                                         See prices
                                     </button>
                                     <button className="px-4 py-3 text-gray-600 hover:text-black transition-colors">
@@ -460,7 +584,7 @@ export default function UberLandingPage() {
                 <div className="max-w-6xl mx-auto py-12 px-4 grid md:grid-cols-2 gap-8">
                     {/* Download App */}
                     <div className="bg-white p-6 shadow rounded-lg flex items-center gap-4">
-                        <img
+                        <img src='https://www.uber-assets.com/image/upload/f_auto,q_auto:eco,c_fill,h_2304,w_2304/v1690807720/assets/a5/9986ad-0d9f-4396-8539-389bce97f579/original/Final-Download-Uber-App.png'
                             alt="QR Code"
                             className="w-24 h-24"
                         />
@@ -472,7 +596,7 @@ export default function UberLandingPage() {
 
                     {/* Sign up to ride */}
                     <div className="bg-white p-6 shadow rounded-lg flex items-center gap-4 justify-center">
-                        <img
+                        <img src='https://www.uber-assets.com/image/upload/q_auto:eco,c_fill,h_2304,w_2304/v1690810558/assets/e2/4f1914-1e23-4896-ad77-22e88c37c2f9/original/Rider-App-Icon_iOS.svg'
                             alt="Uber"
                             className="w-16 h-16"
                         />
@@ -518,47 +642,32 @@ export default function UberLandingPage() {
             </section>
 
 
+
+            {/* Modal Triggered Content */}
             {showModal && (
                 <>
-                    {/* Blurred Background Layer */}
-                    <div
-                        className="fixed inset-0 backdrop-blur-sm bg-transparent z-40"
-                        onClick={() => setShowModal(false)}
-                    />
-                    {/* Modal Content */}
+                    <div className="fixed inset-0 backdrop-blur-sm bg-transparent z-40" onClick={() => setShowModal(false)} />
+
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-lg w-full max-w-md p-6 relative max-h-[90vh] overflow-y-auto shadow-lg">
-                            {/* Close Button */}
-                            <button
-                                onClick={() => setShowModal(false)}
-                                className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-                            >
+                            <button onClick={() => setShowModal(false)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
                                 <X className="w-6 h-6" />
                             </button>
 
                             <div className="mb-6">
-                                <h2 className="text-2xl font-bold mb-4">
-                                    {modalType === 'login' ? 'Login' : 'Sign Up'}
-                                </h2>
+                                <h2 className="text-2xl font-bold mb-4">{modalType === 'login' ? 'Login' : 'Sign Up'}</h2>
 
-                                {/* User Type Toggle */}
                                 <div className="flex bg-gray-100 rounded-lg p-1 mb-6">
                                     <button
                                         onClick={() => setUserType('customer')}
-                                        className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${userType === 'customer'
-                                            ? 'bg-white text-black shadow-sm'
-                                            : 'text-gray-600 hover:text-black'
-                                            }`}
+                                        className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${userType === 'customer' ? 'bg-white text-black shadow-sm' : 'text-gray-600 hover:text-black'}`}
                                     >
                                         <User className="w-4 h-4 inline mr-1" />
                                         Customer
                                     </button>
                                     <button
                                         onClick={() => setUserType('captain')}
-                                        className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${userType === 'captain'
-                                            ? 'bg-white text-black shadow-sm'
-                                            : 'text-gray-600 hover:text-black'
-                                            }`}
+                                        className={`flex-1 py-2 px-4 rounded-md text-sm font-medium transition-colors ${userType === 'captain' ? 'bg-white text-black shadow-sm' : 'text-gray-600 hover:text-black'}`}
                                     >
                                         <Car className="w-4 h-4 inline mr-1" />
                                         Captain
@@ -566,13 +675,14 @@ export default function UberLandingPage() {
                                 </div>
                             </div>
 
-                            {/* Login Form */}
                             {modalType === 'login' && (
                                 <form className="space-y-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                                         <input
                                             type="email"
+                                            value={email}
+                                            onChange={(e) => SetEmail(e.target.value)}
                                             placeholder="Enter your email"
                                             className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
                                         />
@@ -581,23 +691,20 @@ export default function UberLandingPage() {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                                         <input
                                             type="password"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
                                             placeholder="Enter your password"
                                             className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
                                         />
                                     </div>
-                                    <button type="button"
-                                        onClick={() => {
-                                            navigate(userType === 'customer' ? '/CustomerDashboard' : '/UberCaptainDashboard');
-
-                                            setShowModal(false);
-                                        }}
-                                        className={`w-full py-3 rounded-lg font-medium text-white ${userType === 'customer'
-                                            ? 'bg-black hover:bg-gray-800'
-                                            : 'bg-green-600 hover:bg-green-700'
-                                            }`}
+                                    <button
+                                        type="button"
+                                        onClick={handleLogin}
+                                        className={`w-full py-3 rounded-lg font-medium text-white ${userType === 'customer' ? 'bg-black hover:bg-gray-800' : 'bg-green-600 hover:bg-green-700'}`}
                                     >
                                         Login as {userType === 'customer' ? 'Customer' : 'Captain'}
                                     </button>
+
                                     <div className="text-center">
                                         <button type="button" className="text-sm text-blue-600 hover:underline">
                                             Forgot Password?
@@ -606,40 +713,53 @@ export default function UberLandingPage() {
                                 </form>
                             )}
 
-                            {/* Register Form */}
                             {modalType === 'register' && (
                                 <form className="space-y-4">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                    <div className="flex space-x-2">
                                         <input
                                             type="text"
-                                            placeholder="Enter your full name"
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                            placeholder="First name"
+                                            value={firstName}
+                                            onChange={(e) => setFirstName(e.target.value)}
+                                            className="w-1/2 p-3 border border-gray-300 rounded-lg"
                                         />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                                         <input
-                                            type="email"
-                                            placeholder="Enter your email"
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
-                                        />
-                                    </div>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                                        <input
-                                            type="tel"
-                                            placeholder="Enter your phone number"
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                            type="text"
+                                            placeholder="Last name"
+                                            value={lastName}
+                                            onChange={(e) => setLastName(e.target.value)}
+                                            className="w-1/2 p-3 border border-gray-300 rounded-lg"
                                         />
                                     </div>
 
-                                    {/* Captain-specific fields */}
+                                    <div>
+                                        <input
+                                            type="email"
+                                            placeholder="Enter your email"
+                                            value={registerEmail}
+                                            onChange={(e) => setRegisterEmail(e.target.value)}
+                                            className="w-full p-3 border border-gray-300 rounded-lg"
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <input
+                                            type="tel"
+                                            placeholder="Enter your phone number"
+                                            value={phoneNumber}
+                                            onChange={(e) => setPhoneNumber(e.target.value)}
+                                            className="w-full p-3 border border-gray-300 rounded-lg"
+                                        />
+                                    </div>
+
                                     {userType === 'captain' && (
                                         <>
                                             <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-                                                <select className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black">
+                                                <select
+                                                    value={vehicleType}
+                                                    onChange={(e) => setVehicleType(e.target.value)}
+                                                    className="w-full p-3 border border-gray-300 rounded-lg"
+                                                >
                                                     <option value="">Select vehicle type</option>
                                                     <option value="car">Car</option>
                                                     <option value="motorcycle">Motorcycle</option>
@@ -648,68 +768,81 @@ export default function UberLandingPage() {
                                                 </select>
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Number</label>
                                                 <input
                                                     type="text"
                                                     placeholder="Enter vehicle registration number"
-                                                    className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                                    value={plate}
+                                                    onChange={(e) => setPlate(e.target.value)}
+                                                    className="w-full p-3 border border-gray-300 rounded-lg"
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-gray-700 mb-1">License Number</label>
                                                 <input
                                                     type="text"
                                                     placeholder="Enter driving license number"
-                                                    className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                                    value={licenseNumber}
+                                                    onChange={(e) => setLicenseNumber(e.target.value)}
+                                                    className="w-full p-3 border border-gray-300 rounded-lg"
+                                                />
+                                            </div>
+                                            <div>
+                                                <input
+                                                    type="text"
+                                                    placeholder="Vehicle color"
+                                                    value={color}
+                                                    onChange={(e) => setColor(e.target.value)}
+                                                    className="w-full p-3 border border-gray-300 rounded-lg"
+                                                />
+                                            </div>
+                                            <div>
+                                                <input
+                                                    type="number"
+                                                    placeholder="Vehicle capacity"
+                                                    value={capacity}
+                                                    onChange={(e) => setCapacity(e.target.value)}
+                                                    className="w-full p-3 border border-gray-300 rounded-lg"
                                                 />
                                             </div>
                                         </>
                                     )}
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
                                         <input
                                             type="password"
                                             placeholder="Create a password"
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                            value={registerPassword}
+                                            onChange={(e) => setRegisterPassword(e.target.value)}
+                                            className="w-full p-3 border border-gray-300 rounded-lg"
                                         />
                                     </div>
+
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
                                         <input
                                             type="password"
                                             placeholder="Confirm your password"
-                                            className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-black"
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            className="w-full p-3 border border-gray-300 rounded-lg"
                                         />
                                     </div>
 
-                                    {/* Terms & Conditions */}
                                     <div className="flex items-start space-x-2">
                                         <input type="checkbox" id="terms" className="mt-1" />
                                         <label htmlFor="terms" className="text-sm text-gray-600">
-                                            I agree to the{' '}
-                                            <span className="text-blue-600 hover:underline cursor-pointer">Terms & Conditions</span> and{' '}
-                                            <span className="text-blue-600 hover:underline cursor-pointer">Privacy Policy</span>
+                                            I agree to the <span className="text-blue-600 hover:underline cursor-pointer">Terms & Conditions</span> and <span className="text-blue-600 hover:underline cursor-pointer">Privacy Policy</span>
                                         </label>
                                     </div>
 
-                                    <button type="button"
-                                        onClick={() => {
-                                            navigate(userType === 'customer' ? '/CustomerDashboard' : '/UberCaptainDashboard');
-
-                                            setShowModal(false);
-                                        }}
-                                        className={`w-full py-3 rounded-lg font-medium text-white ${userType === 'customer'
-                                            ? 'bg-black hover:bg-gray-800'
-                                            : 'bg-green-600 hover:bg-green-700'
-                                            }`}
+                                    <button
+                                        type="button"
+                                        onClick={handleRegister}
+                                        className={`w-full py-3 rounded-lg font-medium text-white ${userType === 'customer' ? 'bg-black hover:bg-gray-800' : 'bg-green-600 hover:bg-green-700'}`}
                                     >
                                         Sign up as {userType === 'customer' ? 'Customer' : 'Captain'}
                                     </button>
                                 </form>
                             )}
 
-                            {/* Toggle login/register */}
                             <div className="mt-6 text-center">
                                 <p className="text-sm text-gray-600">
                                     {modalType === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
@@ -725,7 +858,6 @@ export default function UberLandingPage() {
                     </div>
                 </>
             )}
-
 
             <footer className="hidden md:block bg-black text-white px-4 py-12">
 
@@ -786,7 +918,7 @@ export default function UberLandingPage() {
                 </div>
             </footer>
             <div className={`fixed bottom-0 left-0 right-0 border-t border-gray-200 block md:hidden transition-colors duration-300 
-  ${scrolled ? 'bg-black' : 'bg-white'}`}>
+                ${scrolled ? 'bg-black' : 'bg-white'}`}>
 
                 <div className="grid grid-cols-5 py-2">
                     {/* Home/Book Ride */}

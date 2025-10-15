@@ -1,39 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Car,
-    Calendar,
-    History,
-    CreditCard,
-    User,
-    Settings,
-    Bell,
-    MapPin,
-    Clock,
-    Star,
-    Edit,
-    Plus,
-    Camera,
-    Save,
-    X,
-    Upload,
-    Shield,
-    Mail,
-    Phone,
-    MapPinIcon,
-    Navigation,
-    TrendingUp,
-    Users,
-    CheckCircle,
-    XCircle,
-    Play,
-    Pause,
-    AlertTriangle,
+    Car, Calendar, History, CreditCard,
+    User, Settings, Bell, MapPin,
+    Clock, Star, Edit, Plus,
+    Camera, Save, X, Upload,
+    Shield, Mail, Phone, MapPinIcon,
+    Navigation, TrendingUp, Users, CheckCircle,
+    XCircle, Play,
+    Pause, AlertTriangle,
     Fuel,
-    // Tool,
-    FileText,
-    Award,
+    FileText, Award,
     Target
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function UberCaptainDashboard() {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -41,6 +20,33 @@ export default function UberCaptainDashboard() {
     const [showImageOptions, setShowImageOptions] = useState(false);
     const [isOnline, setIsOnline] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
+
+
+
+    // logut and profile
+    const navigate = useNavigate()
+
+
+
+    // logout and profile
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [userRole, setUserRole] = useState(null); // 'customer' or 'captain'
+    // useEffect(() => {
+    //     const token = localStorage.getItem("token");
+    //     if (token) {
+    //         setIsLoggedIn(true);
+    //         setUserRole(token.includes("captain") ? "captain" : "customer"); // adjust as needed
+    //     }
+    // }, []);
+
+    const handleLogout = () => {
+        console.log("Logging out..."); // Debug log
+        localStorage.removeItem("token");
+        setIsLoggedIn(false);
+        setUserRole(null);
+        navigate("/"); // Ensure navigate is from react-router-dom
+    };
+
 
     // Trip requests state
     const [tripRequests, setTripRequests] = useState([
@@ -600,32 +606,44 @@ export default function UberCaptainDashboard() {
                         <h3 className="text-lg font-semibold text-gray-900">Captain Profile</h3>
                         <p className="text-gray-600">Manage your driver information</p>
                     </div>
-                    {!isEditingProfile ? (
+                    <div className="flex gap-2">
+                        {isEditingProfile ? (
+                            <>
+                                <button
+                                    onClick={handleSaveProfile}
+                                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    Save
+                                </button>
+                                <button
+                                    onClick={handleCancelEdit}
+                                    className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                                >
+                                    <X className="w-4 h-4" />
+                                    Cancel
+                                </button>
+                            </>
+                        ) : (
+                            <button
+                                onClick={handleProfileEdit}
+                                className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors"
+                            >
+                                <Edit className="w-4 h-4" />
+                                Edit Profile
+                            </button>
+                        )}
                         <button
-                            onClick={handleProfileEdit}
+                            onClick={handleLogout}
                             className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors"
                         >
-                            <Edit className="w-4 h-4" />
-                            Edit Profile
+                            <X className="w-4 h-4" />
+                            Logout
                         </button>
-                    ) : (
-                        <div className="flex gap-2">
-                            <button
-                                onClick={handleSaveProfile}
-                                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
-                            >
-                                <Save className="w-4 h-4" />
-                                Save
-                            </button>
-                            <button
-                                onClick={handleCancelEdit}
-                                className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-                            >
-                                <X className="w-4 h-4" />
-                                Cancel
-                            </button>
-                        </div>
-                    )}
+                    </div>
+
+
+                   
                 </div>
 
                 {/* Profile Image Section */}

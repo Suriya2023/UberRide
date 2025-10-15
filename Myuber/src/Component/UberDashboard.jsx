@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from "react-router-dom";
 import {
     Car,
     Calendar,
@@ -21,6 +22,7 @@ import {
     Phone,
     MapPinIcon
 } from 'lucide-react';
+import axios from 'axios'
 
 export default function UberDashboard() {
     const [activeTab, setActiveTab] = useState('dashboard');
@@ -35,6 +37,28 @@ export default function UberDashboard() {
         time: '',
         carType: ''
     });
+    const navigate = useNavigate();
+
+
+
+    // logout and profile
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [userRole, setUserRole] = useState(null); // 'customer' or 'captain'
+    // useEffect(() => {
+    //     const token = localStorage.getItem("token");
+    //     if (token) {
+    //         setIsLoggedIn(true);
+    //         setUserRole(token.includes("captain") ? "captain" : "customer"); // adjust as needed
+    //     }
+    // }, []);
+
+    const handleLogout = () => {
+        console.log("Logging out..."); // Debug log
+        localStorage.removeItem("token");
+        setIsLoggedIn(false);
+        setUserRole(null);
+        navigate("/"); // Ensure navigate is from react-router-dom
+    };
 
     // Ride history state
     const [rideHistory, setRideHistory] = useState([
@@ -454,32 +478,42 @@ export default function UberDashboard() {
                         <h3 className="text-lg font-semibold text-gray-900">Profile Settings</h3>
                         <p className="text-gray-600">Manage your personal information</p>
                     </div>
-                    {!isEditingProfile ? (
-                        <button
-                            onClick={handleProfileEdit}
+
+                    <div className="flex items-center gap-2">
+                        {!isEditingProfile ? (
+                            <button
+                                onClick={handleProfileEdit}
+                                className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors"
+                            >
+                                <Edit className="w-4 h-4" />
+                                Edit Profile
+                            </button>
+                        ) : (
+                            <>
+                                <button
+                                    onClick={handleSaveProfile}
+                                    className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    Save
+                                </button>
+                                <button
+                                    onClick={handleCancelEdit}
+                                    className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                                >
+                                    <X className="w-4 h-4" />
+                                    Cancel
+                                </button>
+                            </>
+                        )}
+
+                        <button onClick={handleLogout}
                             className="flex items-center gap-2 px-4 py-2 bg-black text-white rounded-md hover:bg-gray-800 transition-colors"
                         >
                             <Edit className="w-4 h-4" />
-                            Edit Profile
+                            Logout
                         </button>
-                    ) : (
-                        <div className="flex gap-2">
-                            <button
-                                onClick={handleSaveProfile}
-                                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
-                            >
-                                <Save className="w-4 h-4" />
-                                Save
-                            </button>
-                            <button
-                                onClick={handleCancelEdit}
-                                className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
-                            >
-                                <X className="w-4 h-4" />
-                                Cancel
-                            </button>
-                        </div>
-                    )}
+                    </div>
                 </div>
 
                 {/* Profile Image Section */}
@@ -498,6 +532,7 @@ export default function UberDashboard() {
                                 </span>
                             )}
                         </div>
+
                         {isEditingProfile && (
                             <button
                                 onClick={() => setShowImageOptions(!showImageOptions)}
@@ -507,7 +542,6 @@ export default function UberDashboard() {
                             </button>
                         )}
 
-                        {/* Image Options Dropdown */}
                         {showImageOptions && (
                             <div className="absolute top-full right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
                                 <div className="p-2">
@@ -521,7 +555,7 @@ export default function UberDashboard() {
                                             className="sr-only"
                                         />
                                     </label>
-                                    {(tempProfileData.profileImage) && (
+                                    {tempProfileData.profileImage && (
                                         <button
                                             onClick={removeProfileImage}
                                             className="flex items-center gap-2 w-full px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded"
@@ -542,7 +576,9 @@ export default function UberDashboard() {
                         <p className="text-gray-600">Uber Rider since 2022</p>
                         <div className="flex items-center gap-2 mt-2">
                             <div className="flex text-yellow-400">
-                                {[1, 2, 3, 4, 5].map(i => <Star key={i} className="w-4 h-4 fill-current" />)}
+                                {[1, 2, 3, 4, 5].map(i => (
+                                    <Star key={i} className="w-4 h-4 fill-current" />
+                                ))}
                             </div>
                             <span className="text-sm text-gray-600">4.8 rating</span>
                         </div>
@@ -551,61 +587,47 @@ export default function UberDashboard() {
 
                 {/* Profile Form */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            <User className="w-4 h-4 inline mr-2" />
-                            Full Name
-                        </label>
-                        <input
-                            type="text"
-                            value={isEditingProfile ? tempProfileData.name : profileData.name}
-                            onChange={(e) => handleInputChange('name', e.target.value)}
-                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''}`}
-                            readOnly={!isEditingProfile}
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            <Mail className="w-4 h-4 inline mr-2" />
-                            Email Address
-                        </label>
-                        <input
-                            type="email"
-                            value={isEditingProfile ? tempProfileData.email : profileData.email}
-                            onChange={(e) => handleInputChange('email', e.target.value)}
-                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''}`}
-                            readOnly={!isEditingProfile}
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            <Phone className="w-4 h-4 inline mr-2" />
-                            Phone Number
-                        </label>
-                        <input
-                            type="tel"
-                            value={isEditingProfile ? tempProfileData.phone : profileData.phone}
-                            onChange={(e) => handleInputChange('phone', e.target.value)}
-                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''}`}
-                            readOnly={!isEditingProfile}
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                            <Shield className="w-4 h-4 inline mr-2" />
-                            Emergency Contact
-                        </label>
-                        <input
-                            type="text"
-                            value={isEditingProfile ? tempProfileData.emergencyContact : profileData.emergencyContact}
-                            onChange={(e) => handleInputChange('emergencyContact', e.target.value)}
-                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''}`}
-                            readOnly={!isEditingProfile}
-                        />
-                    </div>
+                    {[
+                        {
+                            label: 'Full Name',
+                            icon: <User className="w-4 h-4 inline mr-2" />,
+                            valueKey: 'name',
+                            type: 'text',
+                        },
+                        {
+                            label: 'Email Address',
+                            icon: <Mail className="w-4 h-4 inline mr-2" />,
+                            valueKey: 'email',
+                            type: 'email',
+                        },
+                        {
+                            label: 'Phone Number',
+                            icon: <Phone className="w-4 h-4 inline mr-2" />,
+                            valueKey: 'phone',
+                            type: 'tel',
+                        },
+                        {
+                            label: 'Emergency Contact',
+                            icon: <Shield className="w-4 h-4 inline mr-2" />,
+                            valueKey: 'emergencyContact',
+                            type: 'text',
+                        },
+                    ].map(({ label, icon, valueKey, type }) => (
+                        <div key={valueKey}>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                {icon}
+                                {label}
+                            </label>
+                            <input
+                                type={type}
+                                value={isEditingProfile ? tempProfileData[valueKey] : profileData[valueKey]}
+                                onChange={(e) => handleInputChange(valueKey, e.target.value)}
+                                className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''
+                                    }`}
+                                readOnly={!isEditingProfile}
+                            />
+                        </div>
+                    ))}
 
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -615,8 +637,9 @@ export default function UberDashboard() {
                         <textarea
                             value={isEditingProfile ? tempProfileData.address : profileData.address}
                             onChange={(e) => handleInputChange('address', e.target.value)}
-                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''}`}
                             rows="3"
+                            className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-black ${!isEditingProfile ? 'bg-gray-50' : ''
+                                }`}
                             readOnly={!isEditingProfile}
                         />
                     </div>
@@ -752,8 +775,8 @@ export default function UberDashboard() {
                                 key={item.id}
                                 onClick={() => setActiveTab(item.id)}
                                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${activeTab === item.id
-                                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                        : 'text-gray-700 hover:bg-gray-100'
+                                    ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                    : 'text-gray-700 hover:bg-gray-100'
                                     }`}
                             >
                                 <Icon className="w-5 h-5" />
